@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12385e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Préstamos">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Registro de préstamos</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#0f2238;--mute:#5d6f82;--line:#dbe3ec;--main:#12385e;--onmain:#fff;--acc:#0f8a6a;--warn:#c2410c;--ok:#15803d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b1522;--card:#122033;--ink:#e8eff7;--mute:#8fa3b8;--line:#223650;--main:#5aa7ee;--onmain:#06192c;--acc:#3ccba5;--warn:#fb923c;--ok:#4ade80}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1522;--card:#122033;--ink:#e8eff7;--mute:#8fa3b8;--line:#223650;--main:#5aa7ee;--onmain:#06192c;--acc:#3ccba5;--warn:#fb923c;--ok:#4ade80}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--main);color:var(--onmain);padding:20px 16px 18px}
+header h1{margin:0;font-size:1.35rem;letter-spacing:.2px}
+header p{margin:2px 0 0;opacity:.8;font-size:.9rem}
+main{max-width:680px;margin:0 auto;padding:14px 14px 40px}
+h2{font-size:1.1rem;margin:0}
+h3{font-size:.95rem;margin:14px 0 6px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sum small,.fig small{color:var(--mute);display:block;font-size:.78rem}
+.sum b{font-size:1rem}
+.sum .big{grid-column:1/-1;border-left:5px solid var(--acc)}
+.sum .big b{font-size:1.8rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:.82rem;color:var(--mute);margin:8px 0 2px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px}
+input:focus,select:focus,button:focus-visible,.btn:focus-visible{outline:2px solid var(--main);outline-offset:1px}
+.row,.pay{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.full,.pay button{grid-column:1/-1}
+.pay button{margin-top:10px}
+button,.btn{font:inherit;border:0;border-radius:8px;padding:10px 14px;background:var(--main);color:var(--onmain);font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+button.alt{background:transparent;color:var(--main);border:1px solid var(--line)}
+button.del{color:var(--warn)}
+.btn.wa{background:var(--acc);color:#fff}
+summary{cursor:pointer;font-weight:700;color:var(--main)}
+.tools{display:flex;flex-direction:column;gap:8px;margin:14px 0 10px}
+.chips{display:flex;gap:6px;overflow-x:auto}
+.chip{background:var(--card);color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:6px 14px;white-space:nowrap}
+.chip.on{background:var(--main);color:var(--onmain);border-color:var(--main)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tag{font-size:.78rem;font-weight:700;border-radius:99px;padding:2px 10px;border:1px solid currentColor;white-space:nowrap}
+.t-ok{color:var(--ok)}.t-late{color:var(--warn)}.t-paid{color:var(--mute)}
+.meta{color:var(--mute);font-size:.88rem;margin:3px 0}
+.fig{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin:12px 0 8px}
+.fig b{font-size:1rem}
+.fig .due b{font-size:1.25rem;color:var(--warn)}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc)}
+ul.l{list-style:none;margin:0;padding:0}
+ul.l li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem}
+ul.l li .g{flex:1}
+ul.l li small{color:var(--mute)}
+.th{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}
+.x{background:none;color:var(--warn);padding:4px 6px;font-weight:500;font-size:.8rem}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.empty{color:var(--mute);text-align:center;padding:22px}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
+#ov[hidden]{display:none}
+#ov img{max-width:100%;max-height:100%;border-radius:8px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px;border-radius:10px;z-index:30;text-align:center}
+#toast:empty{display:none}
+a.x{text-decoration:none;color:var(--acc)}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px}
+#lock[hidden]{display:none}
+textarea{width:100%;min-height:80px;font-size:.8rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+</style>
+</head>
+<body>
+<header><h1>Registro de préstamos</h1><p id="hs"></p><p id="sv"></p></header>
+<main>
+<section class="sum" id="sum"></section>
+<section id="hoy"></section>
+
+<details class="card" id="nf">
+<summary>+ Nuevo préstamo</summary>
+<label for="n">Nombre de quien recibe</label><input id="n" autocomplete="off">
+<label for="t">Teléfono (opcional)</label><input id="t" inputmode="tel">
+<div class="row">
+<div><label for="c">Valor prestado ($)</label><input id="c" inputmode="numeric"></div>
+<div><label for="i">Interés mensual (%)</label><input id="i" inputmode="decimal" value="20"></div>
+<div><label for="m">Meses</label><input id="m" inputmode="numeric" value="1"></div>
+<div><label for="d">Fecha del préstamo</label><input id="d" type="date"></div>
+</div>
+<label for="f">Forma de pago</label><select id="f"><option value="q">Quincenal (cada 15 días)</option><option value="m">Mensual</option><option value="u">Un solo pago al final</option></select>
+<label for="o">Nota (opcional)</label><input id="o" placeholder="Garantía, acuerdo de pago…">
+<label for="g">Foto de garantía (opcional)</label><input id="g" type="file" accept="image/*">
+<div class="acts"><button id="add">Guardar préstamo</button></div>
+<p class="meta" id="err" role="alert"></p>
+</details>
+
+<div class="tools"><input id="q" type="search" placeholder="Buscar por nombre o celular" aria-label="Buscar por nombre o celular"><div class="chips" id="chips"></div></div>
+<section id="list"></section>
+
+<section class="card"><details><summary>Reporte mensual</summary><ul class="l" id="rep"></ul></details></section>
+<section class="card">
+<details>
+<summary>Respaldo y PIN</summary>
+<label for="pn">PIN de acceso (mínimo 4 números)</label><input id="pn" type="password" inputmode="numeric"><div class="acts"><button class="alt" id="pg">Guardar PIN</button><button class="alt" id="pq">Quitar PIN</button></div><p class="meta">El PIN solo oculta la app en este navegador; no reemplaza el bloqueo de tu celular.</p>
+<p class="meta">Tus datos se guardan solo en este navegador. Copia este texto y guárdalo en tus notas; para restaurar, pégalo aquí y toca Restaurar. El respaldo no incluye las fotos de los comprobantes.</p>
+<textarea id="bk" aria-label="Respaldo"></textarea>
+<div class="acts"><button class="alt" id="mk">Generar respaldo</button><button class="alt" id="rs">Restaurar</button></div>
+<p class="meta" id="bkm"></p>
+</details>
+</section>
+</main>
+<div id="ov" hidden><img id="ovi" alt="Comprobante de pago"></div>
+<div id="lock" hidden><h2>Ingresa tu PIN</h2><input id="lp" type="password" inputmode="numeric" style="max-width:220px" aria-label="PIN"><button id="lg">Entrar</button><p class="meta" id="lm" role="alert"></p></div>
+<div id="toast" role="status"></div>
+<script>
+const K="prestamos_v1";let L=[],F="todos",E=null,R=null;
+try{L=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){L=[]}
+const $=id=>document.getElementById(id);
+let DB=null,AS=null,SNAP={},Q=Promise.resolve();
+const ids=()=>L.forEach((p,i)=>{if(!p.id){p.id="l_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);p.ct=p.ct||Date.now()-i}});
+function push(){ids();Q=Q.then(async()=>{try{for(const p of L){const j=JSON.stringify(p);if(SNAP[p.id]!==j){await DB.doc(p.id).set(JSON.parse(j));SNAP[p.id]=j}}for(const k of Object.keys(SNAP)){if(!L.some(p=>p.id===k)){await DB.doc(k).delete();delete SNAP[k]}}}catch(e){toast("No se pudo guardar en tu cuenta. Revisa tu conexión.")}});return Q}
+const save=()=>{if(DB){push();return true}try{localStorage.setItem(K,JSON.stringify(L));return true}catch(e){return false}};
+const money=n=>"$"+Math.round(n).toLocaleString("es-CO");
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const fdate=d=>(typeof d==="string"?new Date(d+"T00:00:00"):d).toLocaleDateString("es-CO",{day:"numeric",month:"short",year:"numeric"});
+let tt;const toast=m=>{$("toast").textContent=m;clearTimeout(tt);tt=setTimeout(()=>$("toast").textContent="",4000)};
+$("d").value=today();
+function comp(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.6))};im.onerror=()=>res("");im.src=r.result};r.onerror=()=>res("");r.readAsDataURL(file)})}
+async function up(file){const d=await comp(file);if(!d)return"";if(AS){try{const bin=atob(d.split(",")[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const x=await AS.upload(new Blob([u8],{type:"image/jpeg"}));return x.url}catch(e){}}return d}
+function calc(p){const interes=p.c*p.i*p.m/100,total=p.c+interes,pagado=p.ab.reduce((a,b)=>a+b.v,0),saldo=p.r?0:Math.max(0,total-pagado);
+const f=p.f||"u",n=f==="q"?p.m*2:f==="m"?p.m:1,cuota=total/n,hoy=new Date(today()+"T00:00:00"),cu=[];
+for(let k=1;k<=n;k++){const d=new Date(p.d+"T00:00:00");if(f==="q")d.setDate(d.getDate()+15*k);else d.setMonth(d.getMonth()+(f==="m"?k:p.m));
+const pg=Math.min(cuota,Math.max(0,pagado-cuota*(k-1)));cu.push({k,d,cuota,pg,est:pg>=cuota-0.5||p.r?"p":(d<hoy?"l":"n")})}
+const st=saldo<=0.5?"paid":(cu.some(x=>x.est==="l")?"late":"ok");
+return{interes,total,pagado,saldo,st,cu,n,cuota}}
+function wa(p,r){const x=r.cu.find(c=>c.est!=="p");if(!x)return"";
+const dig=(p.t||"").replace(/\D/g,""),num=dig.length===10?"57"+dig:dig,monto=money(x.cuota-x.pg);
+const msg=`Hola ${p.n}, te recuerdo que la cuota ${x.k} de ${r.n} por ${monto} ${x.est==="l"?"venció":"vence"} el ${fdate(x.d)}. Quedo atento, gracias.`;
+return `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(msg)}">Recordar por WhatsApp</a>`}
+function rc(p,r,a){const dig=(p.t||"").replace(/\D/g,""),num=dig.length===10?"57"+dig:dig;
+const msg=`Hola ${p.n}, recibimos tu abono de ${money(a.v)} el ${fdate(a.f)}. Saldo actual por pagar: ${money(r.saldo)}. Gracias.`;
+return `<a class="x" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(msg)}">Recibo</a>`}
+const LAB={ok:["Al día","t-ok"],late:["Vencido","t-late"],paid:["Pagado","t-paid"]};
+function render(){
+let pres=0,cobrar=0,venc=0,gan=0,nl=0;
+L.forEach(p=>{const r=calc(p);pres+=p.c;cobrar+=r.saldo;venc+=r.cu.filter(x=>x.est==="l").reduce((a,x)=>a+x.cuota-x.pg,0);gan+=Math.min(r.interes,Math.max(0,r.pagado-p.c));if(r.st==="late")nl++});
+$("hs").textContent=L.length+(L.length==1?" préstamo":" préstamos")+(nl?" · "+nl+" con pago vencido":"");
+$("sum").innerHTML=`<div class="big"><small>Por cobrar</small><b>${money(cobrar)}</b></div><div><small>Total prestado</small><b>${money(pres)}</b></div><div><small>Vencido</small><b class="${venc?"t-late":""}">${money(venc)}</b></div><div><small>Intereses cobrados</small><b>${money(gan)}</b></div>`;
+const lim=new Date(today()+"T00:00:00");lim.setDate(lim.getDate()+7);const cb=[];
+L.forEach(p=>{const x=calc(p).cu.find(c=>c.est!=="p");if(x&&x.d<=lim)cb.push({n:p.n,d:x.d,m:x.cuota-x.pg,l:x.est==="l"})});
+cb.sort((a,b)=>a.d-b.d);
+$("hoy").innerHTML=cb.length?`<div class="card"><h2>Cobros de hoy y esta semana</h2><ul class="l">${cb.map(c=>`<li><span class="g">${esc(c.n)}<br><small>${fdate(c.d)}</small></span><b>${money(c.m)}</b><span class="tag ${c.l?"t-late":"t-ok"}">${c.l?"Vencida":"Próxima"}</span></li>`).join("")}</ul></div>`:"";
+const M={},ym=s=>s.slice(0,7);
+L.forEach(p=>{M[ym(p.d)]=M[ym(p.d)]||{p:0,c:0};M[ym(p.d)].p+=p.c;p.ab.forEach(b=>{M[ym(b.f)]=M[ym(b.f)]||{p:0,c:0};M[ym(b.f)].c+=b.v})});
+$("rep").innerHTML=Object.keys(M).sort().reverse().slice(0,12).map(k=>{const[y,mo]=k.split("-");return `<li><span class="g">${new Date(y,mo-1,1).toLocaleDateString("es-CO",{month:"long",year:"numeric"})}<br><small>Prestado ${money(M[k].p)}</small></span><b>Cobrado ${money(M[k].c)}</b></li>`}).join("")||'<li class="g">Sin datos todavía.</li>';
+$("chips").innerHTML=[["todos","Todos"],["ok","Al día"],["late","Vencidos"],["paid","Pagados"]].map(([k,t])=>`<button class="chip${F===k?" on":""}" data-f="${k}">${t}</button>`).join("");
+const q=$("q").value.trim().toLowerCase();
+const qd=q.replace(/\D/g,"");
+const it=L.map((p,k)=>({p,k,r:calc(p)})).filter(o=>(F==="todos"||o.r.st===F)&&(o.p.n.toLowerCase().includes(q)||(qd&&(o.p.t||"").replace(/\D/g,"").includes(qd))));
+if(!L.length){$("list").innerHTML='<p class="empty">Aún no hay préstamos. Toca "+ Nuevo préstamo" para registrar el primero.</p>';return}
+if(!it.length){$("list").innerHTML='<p class="empty">No hay préstamos con ese filtro.</p>';return}
+$("list").innerHTML=it.map(({p,k,r})=>{const lab=p.r?["Renovado","t-paid"]:LAB[r.st],pct=Math.min(100,r.pagado/r.total*100),hs=L.filter(o=>o!==p&&((p.t&&o.t===p.t)||o.n.toLowerCase()===p.n.toLowerCase())),hl=hs.filter(o=>calc(o).st==="late").length;
+return `<article class="card"><div class="top"><div><h2>${esc(p.n)}</h2>${p.t?`<p class="meta">${esc(p.t)}</p>`:""}</div><span class="tag ${lab[1]}">${lab[0]}</span></div>
+<div class="fig"><div><small>Total a cobrar</small><b>${money(r.total)}</b></div><div><small>Pagado</small><b>${money(r.pagado)}</b></div><div class="due"><small>Falta por pagar</small><b>${money(r.saldo)}</b></div></div>
+<div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div>
+<p class="meta">Prestó ${money(p.c)} el ${fdate(p.d)} al ${p.i}% mensual por ${p.m} ${p.m==1?"mes":"meses"}, pago ${{q:"quincenal",m:"mensual",u:"en un solo pago"}[p.f||"u"]}${p.o?". "+esc(p.o):""}</p>
+${hs.length?`<p class="meta">Este cliente tiene ${hs.length} ${hs.length==1?"otro préstamo":"otros préstamos"}${hl?" ("+hl+" con pago vencido)":""}.</p>`:""}${p.g?`<h3>Garantía</h3><img class="th" src="${p.g}" alt="Garantía">`:""}<h3>Cuotas</h3><ul class="l">${r.cu.map(x=>`<li><span class="g">Cuota ${x.k} de ${r.n}<br><small>${fdate(x.d)}</small></span><b>${money(x.cuota)}</b><span class="tag ${x.est==="p"?"t-ok":x.est==="l"?"t-late":"t-paid"}">${x.est==="p"?"Pagada":x.est==="l"?"Vencida":"Pendiente"}</span></li>`).join("")}</ul>
+<h3>Abonos registrados</h3>${p.ab.length?`<ul class="l">${p.ab.map((a,j)=>`<li><span class="g"><b>${money(a.v)}</b><br><small>${fdate(a.f)}</small></span>${a.img?`<img class="th" src="${a.img}" alt="Comprobante">`:""}${rc(p,r,a)}<button class="x" data-rm="${k}:${j}">Quitar</button></li>`).join("")}</ul>`:'<p class="meta">Sin abonos todavía.</p>'}
+${r.saldo>0.5?`<h3>Registrar abono</h3><div class="pay"><div><label for="a${k}">Valor ($)</label><input id="a${k}" inputmode="numeric"></div><div><label for="fd${k}">Fecha del pago</label><input id="fd${k}" type="date" value="${today()}"></div><div class="full"><label for="fi${k}">Comprobante (foto, opcional)</label><input id="fi${k}" type="file" accept="image/*"></div><button data-pay="${k}">Registrar abono</button></div>`:""}
+<div class="acts">${wa(p,r)}<button class="alt" data-ed="${k}">Editar</button>${r.saldo>0.5&&!p.r?`<button class="alt" data-rn="${k}">Renovar</button>`:""}<button class="alt del" data-del="${k}">Eliminar préstamo</button></div></article>`}).join("")}
+$("add").onclick=async()=>{
+const n=$("n").value.trim(),c=parseFloat($("c").value.replace(/\D/g,"")),i=parseFloat($("i").value.replace(",",".")),m=parseInt($("m").value,10);
+if(!n||!(c>0)||isNaN(i)||!(m>0)){$("err").textContent="Falta el nombre, el valor prestado, el interés o los meses.";return}
+$("err").textContent="";
+const gf=$("g").files[0],g=gf?await up(gf):"";
+const o={n,t:$("t").value.trim(),c,i,m,f:$("f").value,d:$("d").value||today(),o:$("o").value.trim(),ab:[]};
+if(E!==null){const old=L[E];o.ab=old.ab;o.id=old.id;o.ct=old.ct;o.g=g||old.g;if(old.r)o.r=old.r;L[E]=o}else{if(g)o.g=g;L.unshift(o);if(R!==null)L[R+1].r=1}
+let ok=save();if(!ok&&o.g){delete o.g;save();toast("Guardado sin la foto: no hay espacio")}else toast(E!==null?"Cambios guardados":R!==null?"Renovación guardada":"Préstamo guardado");
+E=null;R=null;["n","t","c","o","g"].forEach(x=>$(x).value="");$("i").value=20;$("m").value=1;$("d").value=today();$("add").textContent="Guardar préstamo";$("nf").open=false;render()};
+$("list").onclick=async e=>{
+if(e.target.matches("img.th")){$("ovi").src=e.target.src;$("ov").hidden=false;return}
+const b=e.target.closest("button");if(!b)return;
+if(b.dataset.pay!==undefined){const k=+b.dataset.pay,v=parseFloat($("a"+k).value.replace(/\D/g,"")),fl=$("fi"+k).files[0];
+if(!(v>0)){$("a"+k).focus();toast("Escribe el valor del abono");return}
+b.disabled=true;b.textContent="Guardando…";
+const img=fl?await up(fl):"";
+L[k].ab.push({v,f:$("fd"+k).value||today(),...(img?{img}:{})});
+if(!save()){L[k].ab.pop();toast("No hay espacio para guardar la foto. Registra el abono sin comprobante.");}else toast("Abono registrado");
+render();return}
+if(b.dataset.rm!==undefined){if(b.dataset.sure){const[k,j]=b.dataset.rm.split(":").map(Number);L[k].ab.splice(j,1);save();render()}else{b.dataset.sure=1;b.textContent="¿Seguro?"}return}
+if(b.dataset.ed!==undefined||b.dataset.rn!==undefined){const rn=b.dataset.rn!==undefined,k=+(rn?b.dataset.rn:b.dataset.ed),p=L[k],r=calc(p);
+$("n").value=p.n;$("t").value=p.t||"";$("c").value=rn?Math.round(r.saldo):p.c;$("i").value=p.i;$("m").value=p.m;$("f").value=p.f||"u";$("d").value=rn?today():p.d;$("o").value=rn?"Renovación":(p.o||"");
+E=rn?null:k;R=rn?k:null;$("add").textContent=rn?"Guardar renovación":"Guardar cambios";$("nf").open=true;$("nf").scrollIntoView({behavior:"smooth"});return}
+if(b.dataset.del!==undefined){const k=+b.dataset.del;
+if(b.dataset.sure){L.splice(k,1);save();render()}else{b.dataset.sure=1;b.textContent="Toca otra vez para eliminar"}}};
+$("chips").onclick=e=>{const b=e.target.closest("button");if(b){F=b.dataset.f;render()}};
+$("q").oninput=render;
+$("ov").onclick=()=>{$("ov").hidden=true};
+$("mk").onclick=()=>{$("bk").value=JSON.stringify(L,(k,v)=>k==="img"||k==="g"?undefined:v);$("bkm").textContent="Respaldo generado (sin fotos). Cópialo y guárdalo."};
+$("rs").onclick=()=>{try{const x=JSON.parse($("bk").value);if(!Array.isArray(x))throw 0;L=x;save();render();$("bkm").textContent="Datos restaurados."}catch(e){$("bkm").textContent="El texto no es un respaldo válido."}};
+const PK="prestamos_pin";let PIN="";try{PIN=localStorage.getItem(PK)||""}catch(e){}
+$("lg").onclick=()=>{if($("lp").value===PIN){$("lock").hidden=true;$("lm").textContent=""}else $("lm").textContent="PIN incorrecto"};
+$("pg").onclick=()=>{const v=$("pn").value.replace(/\D/g,"");if(v.length<4){toast("El PIN debe tener al menos 4 números");return}PIN=v;try{localStorage.setItem(PK,v)}catch(e){}if(DB)DB.doc("cfg").set({pin:v});$("pn").value="";toast("PIN guardado")};
+$("pq").onclick=()=>{PIN="";try{localStorage.removeItem(PK)}catch(e){}if(DB)DB.doc("cfg").delete();toast("PIN quitado")};
+render();
+if(PIN){$("lock").hidden=false}
+$("sv").textContent="Conectando…";
+(async()=>{try{
+const C=window.claude;if(!C)throw 0;
+const[u,db,as]=await Promise.all([C.use("user"),C.use("db"),C.use("assets")]);AS=as;
+if(!u||!db)throw 0;
+DB=db.collection("data/users/"+await u.id());
+const s=await DB.get();
+const loans=s.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).filter(x=>x&&x.id&&String(x.id).startsWith("l_"));
+const cfg=s.docs.find(d=>d.id==="cfg");
+if(loans.length){L=loans.sort((a,b)=>(b.ct||0)-(a.ct||0));SNAP=Object.fromEntries(L.map(p=>[p.id,JSON.stringify(p)]))}else if(L.length)await push();
+if(cfg&&cfg.data().pin&&!PIN){PIN=cfg.data().pin;$("lock").hidden=false}
+$("sv").textContent="Datos guardados en tu cuenta";
+}catch(e){DB=null;$("sv").textContent="Datos solo en este navegador"}
+render()})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
